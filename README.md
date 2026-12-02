@@ -14,7 +14,23 @@ Red Team's CareerPath Solutions student prototype. Plain HTML, CSS, native JavaS
 - **JOC-41 / JOC-42 / JOC-43:** Edit actions reopen either offer with its current values, edits revalidate and refresh the comparison, and Reset Both Offers clears the forms, in-memory records, and result.
 - Comparison rendering and controller regression tests cover Edit A/B, invalid and valid revisions, preservation of the untouched offer, salary recomputation, and full reset.
 
-This is not the whole MVP. Extended validation/missing-value rules (JOC-36), bonus/equity, and whole-sprint integration remain team work. Jira statuses have not been changed.
+This is not the whole MVP. Extended validation/missing-value rules (JOC-36), whole-sprint integration remain team work. Jira statuses have not been changed.
+
+## Bonus and equity (JOC-24 / JOC-25 / JOC-26 / JOC-27)
+
+Each offer has optional bonus amount (USD as offered), frequency/conditions, equity type,
+supplied grant details, and vesting notes. Blank bonus amounts display **Not provided**;
+an explicitly entered zero displays **$0.00**. Amounts allow nonnegative values with
+at most two decimal places. Describe whether a bonus is annual, signing, or otherwise
+conditional in the adjacent text field. Nothing is annualized or added to base salary.
+Equity remains the employer's supplied description, with no estimated cash value.
+
+All five fields use the existing temporary model, validation, error feedback, and
+comparison flow. Refresh/reopening clears them; they are never sent to a server or
+committed to JSON. The fictional sample file demonstrates both options and RSUs.
+
+See [JOC-24 review checklist](docs/joc-24-review.md) for acceptance checks and the
+integrated comparison verification steps.
 
 ## Start locally on Windows
 

@@ -11,6 +11,12 @@ const comparisonContent = document.querySelector('#comparison-content');
 const status = document.querySelector('#status-message');
 const examplesButton = document.querySelector('#load-examples');
 const resetButton = document.querySelector('#reset-offers');
+// Older asynchronous example loads must never undo a reset or overwrite newer edits.
+let exampleLoadVersion = 0;
+function invalidateExampleLoad() {
+  exampleLoadVersion += 1;
+  examplesButton.disabled = false;
+}
 const inputFor = (id, field) => document.getElementById(`offer-${id}-${field}`);
 
 function clearEditTarget() {
@@ -46,6 +52,7 @@ function editOffer(id) {
   inputFor(id, 'company').focus();
 }
 form.addEventListener('input', () => {
+  invalidateExampleLoad();
   captureLatestValues();
   clearErrors();
   clearEditTarget();
@@ -57,6 +64,7 @@ comparisonContent.addEventListener('click', event => {
   editOffer(button.dataset.offerId);
 });
 resetButton.addEventListener('click', () => {
+  invalidateExampleLoad();
   form.reset();
   store.clear();
   clearErrors();
@@ -108,12 +116,15 @@ form.addEventListener('submit', event => {
   comparison.focus();
 });
 examplesButton.addEventListener('click', async () => {
+  const loadVersion = ++exampleLoadVersion;
   examplesButton.disabled = true;
   status.textContent = 'Loading fictional examples…';
   try {
     const response = await fetch(new URL('../../data/example-offers.json', import.meta.url), { cache: 'no-store' });
     if (!response.ok) throw new Error('Example data request failed.');
-    const sample = validateSampleDocument(await response.json());
+    const document = await response.json();
+    if (loadVersion !== exampleLoadVersion) return;
+    const sample = validateSampleDocument(document);
     for (const offer of sample.offers) {
       for (const field of FIELD_NAMES) {
         inputFor(offer.id, field).value = offer[field] != null ? String(offer[field]) : '';
@@ -121,13 +132,19 @@ examplesButton.addEventListener('click', async () => {
     }
     captureLatestValues();
     clearErrors();
+    clearEditTarget();
     invalidatePreview();
     status.textContent = 'Fictional examples loaded. Select Compare offers to review them.';
   } catch {
+    if (loadVersion !== exampleLoadVersion) return;
     status.textContent = 'Examples could not be loaded. You can still enter both offers manually.';
-  } finally { examplesButton.disabled = false; }
+  } finally {
+    if (loadVersion === exampleLoadVersion) examplesButton.disabled = false;
+  }
 });
 function resetOnLoad() {
+  invalidateExampleLoad();
+  clearEditTarget();
   form.reset();
   store.clear();
   clearErrors();

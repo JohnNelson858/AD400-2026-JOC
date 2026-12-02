@@ -145,7 +145,7 @@ test('controller compares, edits either offer, revalidates, recomputes, and rese
 
     fillOffer(document, 'a', {
       company: 'Northstar', role: 'Designer', baseSalary: '120000',
-      healthcare: 'PPO', vacationLeave: 'Unlimited PTO', location: 'Seattle',
+      bonusAmount: '10000', equityGrant: '20,000 options', equityVesting: '4 years', healthcare: 'PPO', vacationLeave: 'Unlimited PTO', location: 'Seattle',
       workArrangement: 'hybrid', careerGrowth: 'Mentorship'
     });
     fillOffer(document, 'b', {
@@ -160,6 +160,8 @@ test('controller compares, edits either offer, revalidates, recomputes, and rese
 
     await clickEdit(document, 'a');
     assert.equal(document.activeElement, input(document, 'a', 'company'));
+    assert.equal(input(document, 'a', 'bonusAmount').value, '10000');
+    assert.equal(input(document, 'a', 'equityGrant').value, '20,000 options');
     assert.equal(input(document, 'a', 'healthcare').value, 'PPO');
     assert.equal(input(document, 'a', 'workArrangement').value, 'hybrid');
     assert.equal(input(document, 'b', 'company').value, 'Acme');
@@ -209,5 +211,97 @@ test('controller compares, edits either offer, revalidates, recomputes, and rese
     delete globalThis.document;
     delete globalThis.window;
     delete globalThis.CustomEvent;
+  }
+});
+
+const deferred = () => {
+  let resolve, reject;
+  const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+};
+
+for (const outcome of ['success', 'failure', 'delayed JSON']) {
+  test(`reset ignores stale example ${outcome} and preserves a newer pending request`, async () => {
+    const previousFetch = globalThis.fetch;
+    globalThis.document = createControllerDocument();
+    globalThis.window = { addEventListener() {} };
+    const requests = [];
+    globalThis.fetch = () => { const request = deferred(); requests.push(request); return request.promise; };
+    try {
+      await import(`../assets/js/app.js?reset-load-${encodeURIComponent(outcome)}`);
+      const document = globalThis.document;
+      const button = document.querySelector('#load-examples');
+      const sample = JSON.parse(await (await import('node:fs/promises')).readFile('data/example-offers.json', 'utf8'));
+      const oldLoad = button.dispatch('click');
+      let json;
+      if (outcome === 'delayed JSON') {
+        json = deferred();
+        requests[0].resolve({ ok: true, json: () => json.promise });
+        await Promise.resolve();
+      }
+      await document.querySelector('#reset-offers').dispatch('click');
+      const resetStatus = document.querySelector('#status-message').textContent;
+      assert.equal(button.disabled, false);
+      if (outcome === 'failure') requests[0].reject(new Error('offline'));
+      else if (json) json.resolve(sample);
+      else requests[0].resolve({ ok: true, json: async () => sample });
+      await oldLoad;
+      assert.ok(OFFER_IDS.every(id => FIELD_NAMES.every(field => input(document, id, field).value === '')));
+      assert.equal(document.querySelector('#status-message').textContent, resetStatus);
+      assert.equal(document.querySelector('#comparison').hidden, true);
+      // A new explicit load must still work after Reset.
+      const newerLoad = button.dispatch('click');
+      requests[1].resolve({ ok: true, json: async () => sample });
+      await newerLoad;
+      assert.equal(input(document, 'a', 'equityGrant').value, sample.offers[0].equityGrant);
+      assert.equal(input(document, 'b', 'bonusAmount').value, String(sample.offers[1].bonusAmount));
+      assert.equal(button.disabled, false);
+    } finally {
+      globalThis.fetch = previousFetch;
+      delete globalThis.document; delete globalThis.window;
+    }
+  });
+}
+
+test('old request cannot overwrite a newer example load or re-enable its pending button', async () => {
+  const previousFetch = globalThis.fetch;
+  globalThis.document = createControllerDocument(); globalThis.window = { addEventListener() {} };
+  const requests = [];
+  globalThis.fetch = () => { const request = deferred(); requests.push(request); return request.promise; };
+  try {
+    await import('../assets/js/app.js?example-order');
+    const document = globalThis.document; const button = document.querySelector('#load-examples');
+    const sample = JSON.parse(await (await import('node:fs/promises')).readFile('data/example-offers.json', 'utf8'));
+    const oldLoad = button.dispatch('click');
+    await document.querySelector('#reset-offers').dispatch('click');
+    const newerLoad = button.dispatch('click');
+    requests[0].resolve({ok:true,json:async()=>sample}); await oldLoad;
+    assert.equal(button.disabled,true);
+    assert.equal(input(document,'a','company').value,'');
+    const newerSample = structuredClone(sample); newerSample.offers[0].company = 'Newest fictional company';
+    requests[1].resolve({ok:true,json:async()=>newerSample}); await newerLoad;
+    assert.equal(input(document,'a','company').value,'Newest fictional company');
+    assert.equal(button.disabled,false);
+  } finally {
+    globalThis.fetch=previousFetch;delete globalThis.document;delete globalThis.window;
+  }
+});
+
+test('typing during an example load preserves manual offer details', async () => {
+  const previousFetch = globalThis.fetch;
+  globalThis.document = createControllerDocument(); globalThis.window = { addEventListener() {} };
+  const request = deferred(); globalThis.fetch = () => request.promise;
+  try {
+    await import('../assets/js/app.js?manual-edit-load');
+    const document = globalThis.document;
+    const load=document.querySelector('#load-examples').dispatch('click');
+    input(document,'a','company').value='My manually entered offer';
+    await changeForm(document);
+    const sample=JSON.parse(await (await import('node:fs/promises')).readFile('data/example-offers.json','utf8'));
+    request.resolve({ok:true,json:async()=>sample});await load;
+    assert.equal(input(document,'a','company').value,'My manually entered offer');
+    assert.equal(input(document,'b','company').value,'');
+  }finally{
+    globalThis.fetch=previousFetch;delete globalThis.document;delete globalThis.window;
   }
 });

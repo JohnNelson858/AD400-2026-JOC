@@ -14,7 +14,12 @@
       "schedule": "Flexible hours",
       "overtime": "Occasional on-call",
       "careerGrowth": "Mentorship and a yearly learning budget",
-      "cultureNotes": "Small team, fast pace"
+      "cultureNotes": "Small team, fast pace",
+      "bonusAmount": 10000,
+      "bonusConditions": "Annual performance-based bonus; not guaranteed.",
+      "equityType": "Stock options",
+      "equityGrant": "20,000 options at a $2.50 strike price per share.",
+      "equityVesting": "Four years with a one-year cliff."
     },
     {
       "id": "b",
@@ -26,10 +31,15 @@
       "location": "Bellevue, WA",
       "workArrangement": "office",
       "officeAttendance": "5 days a week in office",
-      "schedule": "Mon–Fri, 9 to 5",
+      "schedule": "Mon\u2013Fri, 9 to 5",
       "overtime": "Paid overtime",
       "careerGrowth": "Structured promotion path",
-      "cultureNotes": "Large team, formal reviews"
+      "cultureNotes": "Large team, formal reviews",
+      "bonusAmount": 15000,
+      "bonusConditions": "Annual performance-based bonus; not guaranteed.",
+      "equityType": "RSUs",
+      "equityGrant": "$50,000 grant as supplied by the employer; not a cash valuation.",
+      "equityVesting": "Three years; one third each year."
     }
   ]
 }

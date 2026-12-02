@@ -160,6 +160,8 @@ test('comparison aligns corresponding values and keeps qualitative offer details
     const rows = table.children.find(child => child.tag === 'tbody').children;
     assert.deepEqual(rows.filter(row => row.children.some(cell => cell.tag === 'td')).map(row => row.children[0].textContent), [
       'Actions', 'Company or offer name', 'Job title', 'Annual base salary · USD / year',
+      'Bonus amount · USD, as offered', 'Bonus frequency and conditions', 'Equity type',
+      'Supplied equity grant details', 'Equity vesting notes',
       'Healthcare', 'Retirement match', 'Vacation leave', 'Sick leave', 'Personal leave',
       'Location', 'Work arrangement', 'Office attendance', 'Schedule', 'Overtime', 'Career growth', 'Culture notes'
     ]);
@@ -172,7 +174,8 @@ test('comparison aligns corresponding values and keeps qualitative offer details
     assert.equal(comparisonValue(table, 'Work arrangement', 'Offer A'), 'Hybrid');
     assert.equal(comparisonValue(table, 'Work arrangement', 'Offer B'), 'In office');
     assert.match(summaryText(container), /Offer B pays \$15,000\.25 more per year in base salary/);
-    assert.ok(!JSON.stringify(container.children).match(/bonus|equity|options|shares/i));
+    // Additional compensation must not alter the base-salary-only result.
+    assert.ok(!summaryText(container).match(/bonus|equity|options|shares/i));
   } finally {
     delete globalThis.document;
   }

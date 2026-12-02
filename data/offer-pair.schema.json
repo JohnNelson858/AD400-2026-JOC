@@ -143,6 +143,29 @@
         "cultureNotes": {
           "type": "string",
           "maxLength": 300
+        },
+        "bonusAmount": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 90071992547409.9,
+          "multipleOf": 0.01,
+          "description": "Optional supplied USD bonus amount; frequency and conditions are descriptive, not annualized."
+        },
+        "bonusConditions": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "equityType": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "equityGrant": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "equityVesting": {
+          "type": "string",
+          "maxLength": 500
         }
       }
     }

@@ -36,3 +36,25 @@ Each story includes its own verification. No ticket has been marked Done automat
 ## Privacy and safety
 
 No offer data is written to storage, logged, sent to a server, or auto-committed. All user strings render with `textContent`, not HTML interpolation. Static demo JSON is fetched only on an explicit button click. Do not embed API credentials in frontend files. The authenticated JSON-update action edits only a fictional fixture and accepts data through an environment variable, never by shell interpolation.
+
+## JOC-24 compensation extension
+
+The form model adds `bonusAmount` (string; empty when unknown), `bonusConditions`,
+`equityType`, `equityGrant`, and `equityVesting` (optional strings). They participate in
+`FIELD_NAMES`, independent store snapshots, Compare capture, validation, and clearing.
+Normalized bonus is a number for supplied values, including zero, and `null` for blanks.
+Text is trimmed only at its outer edges. No other compensation amount is calculated.
+
+Fictional JSON keeps schemaVersion 1: all five properties are optional. When supplied,
+bonusAmount is a nonnegative numeric USD amount with at most two decimals; omit it
+for unknown rather than writing null. Existing fixtures without compensation remain
+valid. The schema and sample validator enforce the same text limits as the forms.
+
+The aligned comparison table includes a separate Bonus & equity category below the
+base salary. All fields use textContent. Edit and Reset iterate FIELD_NAMES, so the
+new compensation fields participate without separate state or duplicate controllers.
+
+Example loads have a generation counter. Reset, restored-page clearing, and manual
+input invalidate older loads. A response may update fields, status, or button state
+only if its generation is current. This also handles delayed JSON parsing and stale
+failures; an old request cannot overwrite newer entries or re-enable a newer load.
