@@ -6,6 +6,11 @@ export const FIELD_NAMES = Object.freeze([
   'company',
   'role',
   'baseSalary',
+  'bonusAmount',
+  'bonusConditions',
+  'equityType',
+  'equityGrant',
+  'equityVesting',
   'healthcare',
   'retirementMatch',
   'vacationLeave',
@@ -24,6 +29,10 @@ export const WORK_ARRANGEMENTS = Object.freeze(['remote', 'hybrid', 'office']);
 // Optional text fields with their max lengths. Shared by validateOffers and validateSampleDocument,
 // and kept in sync with maxLength in data/offer-pair.schema.json.
 export const OPTIONAL_TEXT_FIELDS = Object.freeze([
+  ['bonusConditions', 'bonus conditions', 300],
+  ['equityType', 'equity type', 100],
+  ['equityGrant', 'equity grant details', 500],
+  ['equityVesting', 'equity vesting notes', 500],
   ['healthcare', 'healthcare description', 200],
   ['retirementMatch', 'retirement match description', 200],
   ['vacationLeave', 'vacation leave', 100],
@@ -43,6 +52,11 @@ export function createEmptyOffer(id) {
     company: '',
     role: '',
     baseSalary: '',
+    bonusAmount: '',
+    bonusConditions: '',
+    equityType: '',
+    equityGrant: '',
+    equityVesting: '',
     currency: 'USD',
     salaryPeriod: 'year',
     healthcare: '',
@@ -80,6 +94,11 @@ export function validateSampleDocument(document) {
   }
   if (Object.keys(document).some(key => !['schemaVersion', 'offers'].includes(key))) throw new Error('Unexpected document property.');
   const allowed = [
+    'bonusAmount',
+    'bonusConditions',
+    'equityType',
+    'equityGrant',
+    'equityVesting',
     'id',
     'company',
     'role',
@@ -105,6 +124,7 @@ export function validateSampleDocument(document) {
     for (const field of ['company', 'role']) {
       if (typeof offer[field] !== 'string' || !offer[field].trim() || offer[field].length > 120) throw new Error(`${field} must contain 1–120 characters.`);
     }
+    if (offer.bonusAmount !== undefined && (typeof offer.bonusAmount !== 'number' || !Number.isFinite(offer.bonusAmount) || offer.bonusAmount < 0 || offer.bonusAmount > Number.MAX_SAFE_INTEGER / 100 || Math.abs(offer.bonusAmount * 100 - Math.round(offer.bonusAmount * 100)) > 0.000001)) throw new Error('Bonus must be a finite nonnegative USD amount with at most two decimal places.');
     // Optional text fields may be left out, but when present they must be strings within the schema limit.
     for (const [field, , maxLen] of OPTIONAL_TEXT_FIELDS) {
       if (offer[field] === undefined) continue;
@@ -115,3 +135,4 @@ export function validateSampleDocument(document) {
   });
   return document;
 }
+

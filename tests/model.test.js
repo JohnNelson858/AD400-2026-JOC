@@ -111,7 +111,7 @@ test('comparison displays missing details consistently without treating zero as 
     const [offerA, offerB] = container.children[0].children;
     const salary = card => card.children.find(child => child.className === 'salary').textContent;
     const detail = (card, label) => {
-      const entries = card.children.find(child => child.tag === 'dl').children;
+      const entries = card.children.find(child => child.className === 'benefits-leave-list').children;
       const index = entries.findIndex(child => child.tag === 'dt' && child.textContent === label);
       assert.notEqual(index, -1, `Missing detail: ${label}`);
       return entries[index + 1].textContent;
@@ -177,7 +177,7 @@ test('comparison puts labeled annual USD base salaries before secondary offer de
     assert.equal(grid.children[0].children.find(child => child.className === 'salary').textContent, '$120,000.00');
     assert.equal(grid.children[1].children.find(child => child.tag === 'h3').textContent, 'Acme');
     assert.equal(grid.children[1].children.find(child => child.className === 'salary').textContent, '$135,000.00');
-    assert.ok(!elements.some(element => /bonus|equity|options|shares/i.test(element.textContent)));
+    assert.ok(grid.children.every(card => !/bonus|equity|options|shares/i.test(card.children.find(child => child.className === 'salary').textContent)));
   } finally {
     delete globalThis.document;
   }

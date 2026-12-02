@@ -32,6 +32,28 @@ export function renderComparison(offers, container) {
       card.append(element);
     }
 
+    const compensationHeading = document.createElement('p');
+    compensationHeading.className = 'preview-label';
+    compensationHeading.textContent = 'Bonus & equity';
+    const compensationList = document.createElement('dl');
+    compensationList.className = 'compensation-list';
+    const compensationItems = [
+      ['Bonus amount · USD, as offered', displayValue(offer.bonusAmount, value => currency.format(value))],
+      ['Bonus frequency and conditions', displayValue(offer.bonusConditions)],
+      ['Equity type', displayValue(offer.equityType)],
+      ['Supplied equity grant details', displayValue(offer.equityGrant)],
+      ['Equity vesting notes', displayValue(offer.equityVesting)]
+    ];
+    for (const [label, text] of compensationItems) {
+      const dt = document.createElement('dt');
+      dt.className = 'preview-label';
+      dt.textContent = label;
+      const dd = document.createElement('dd');
+      dd.textContent = text;
+      compensationList.append(dt, dd);
+    }
+    card.append(compensationHeading, compensationList);
+
     const detailsList = document.createElement('dl');
     detailsList.className = 'benefits-leave-list';
     const detailItems = [

@@ -11,7 +11,23 @@ Red Team's CareerPath Solutions student prototype. Plain HTML, CSS, native JavaS
 - **JOC-14:** separate in-memory records updated on input. No localStorage, sessionStorage, cookies, offer uploads, or server persistence. Refresh starts empty.
 - **JOC-15:** Compare captures both latest records, validates, preserves invalid entries, and sends valid records to a basic preview and the `joc:offers-ready` event.
 
-This is the first part of the application, not the whole MVP. Salary-difference calculations (JOC-20), complete salary presentation (JOC-16), extended validation/missing-value rules (JOC-36), benefits/bonus/equity, edit/reset interactions, and whole-sprint integration remain team work. The minimal validation and preview are integration starting points, not claims that those tickets are finished. Jira statuses have not been changed.
+This is the first part of the application, not the whole MVP. Salary-difference calculations (JOC-20), complete salary presentation (JOC-16), extended validation/missing-value rules (JOC-36), remaining benefits, edit/reset interactions, and whole-sprint integration remain team work. The minimal validation and preview are integration starting points, not claims that those tickets are finished. Jira statuses have not been changed.
+
+## Bonus and equity (JOC-24 / JOC-25 / JOC-26 / JOC-27)
+
+Each offer has optional bonus amount (USD as offered), frequency/conditions, equity type,
+supplied grant details, and vesting notes. Blank bonus amounts display **Not provided**;
+an explicitly entered zero displays **$0.00**. Amounts allow nonnegative values with
+at most two decimal places. Describe whether a bonus is annual, signing, or otherwise
+conditional in the adjacent text field. Nothing is annualized or added to base salary.
+Equity remains the employer's supplied description, with no estimated cash value.
+
+All five fields use the existing temporary model, validation, error feedback, and
+comparison flow. Refresh/reopening clears them; they are never sent to a server or
+committed to JSON. The fictional sample file demonstrates both options and RSUs.
+
+See [JOC-24 review checklist](docs/joc-24-review.md) for acceptance checks and the
+integration note for the pending comparison PR #10.
 
 ## Start locally on Windows
 
