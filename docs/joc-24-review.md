@@ -1,11 +1,11 @@
 # JOC-24: bonus and equity review
 
 Scope: JOC-24 with subtasks JOC-25 (forms), JOC-26 (model), JOC-27 (comparison).
-This branch starts from main at 11336e3, not from an unapproved teammate branch.
+This branch includes main at 4d2037b and integrates the merged aligned comparison and Edit/Reset controls.
 
 ## Automated verification
 
-On the development Linux environment: `npm run check`, `npm test` (49 passing),
+On the development Linux environment: `npm run check`, `npm test` (58 passing),
 and `npm run build` pass. Tests cover independent records, zero versus unknown,
 invalid bonus amounts, text limits, fixture compatibility, plain-text display,
 unchanged base salary, controller resubmission, and page restoration clearing.
@@ -35,12 +35,17 @@ Run `npm start`, then open the localhost URL printed in the terminal.
 Real-browser visual/assistive-technology verification is pending teammate review;
 the available local Chromium wrapper points to a missing browser binary.
 
-## Pending comparison PR #10
+## Integration and reset regression checks
 
-PR #10 changes the same comparison renderer and nearby form markup. Neither PR
-requires merging the other to run independently. If #10 merges first, update this
-branch against main and carry its five compensation fields into the aligned table.
-If this PR merges first, #10 must retain the compensation section when resolving
-its renderer changes. Run all tests after resolution and verify Edit/Reset includes
-every compensation field via FIELD_NAMES. Do not close JOC-24 merely because a PR
-exists: finish teammate review and merge/acceptance checks first.
+- [ ] Compare displays salary difference and all five compensation details in aligned rows.
+- [ ] Edit A/B preserves bonus, equity, benefits, and work fields for both offers.
+- [ ] Reset clears all fields and comparison output, even when fictional examples are still loading.
+- [ ] In DevTools, throttle the network, load examples, then Reset before the response;
+      forms must remain empty. A later explicit Load action must still work.
+- [ ] Manual typing while examples load is not overwritten by the old response.
+
+PR #10 is already merged into main. Its layout and controls are retained here;
+this branch resolves the overlap rather than replacing either feature. A generation
+counter fixes stale success/failure and delayed-JSON callbacks. Five regression
+tests cover stale loads and out-of-order completion. Do not close JOC-24 merely
+because a PR exists: finish teammate review and merge/acceptance checks first.

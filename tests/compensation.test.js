@@ -133,11 +133,12 @@ const clickEdit = (document, id) => {
 };
 
 const validPair = () => ['a','b'].map((id,index) => ({id,company:`Company ${id}`,role:'Engineer',baseSalary:String(120000+index*15000)}));
-const compensationValue = (card, label) => {
- const list=card.children.find(child=>child.className==='compensation-list');
- const index=list.children.findIndex(child=>child.tag==='dt' && child.textContent===label);
- assert.notEqual(index,-1);
- return list.children[index+1].textContent;
+const comparisonTable = container => descendants(container, e=>e.tag==='table');
+const compensationValue = (container, label, offerId) => {
+ const table=comparisonTable(container);
+ const row=table.children.find(e=>e.tag==='tbody').children.find(row=>row.children.some(e=>e.tag==='th' && e.textContent===label));
+ assert.ok(row, `Missing row: ${label}`);
+ return row.children.find(e=>e.tag==='td' && e.dataset.offer===`Offer ${offerId.toUpperCase()}`).textContent;
 };
 
 test('bonus blanks, explicit zero, and decimals stay distinct through normalization', () => {
@@ -183,14 +184,14 @@ test('comparison separates literal compensation terms from unchanged base salary
  try {
   const offers=validPair();offers[0].bonusAmount='0';offers[0].equityGrant='<img src=x onerror=alert(1)> 20,000 options';offers[0].equityVesting='4 years, 1-year cliff';offers[1].bonusAmount='';
   const container=new FakeElement();renderComparison(normalizeOffers(offers),container);
-  const [a,b]=container.children[0].children;
-  assert.equal(compensationValue(a,'Bonus amount · USD, as offered'),'$0.00');
-  assert.equal(compensationValue(b,'Bonus amount · USD, as offered'),'Not provided');
-  assert.equal(compensationValue(a,'Supplied equity grant details'),offers[0].equityGrant);
-  assert.equal(compensationValue(a,'Equity vesting notes'),offers[0].equityVesting);
-  assert.equal(compensationValue(b,'Equity vesting notes'),'Not provided');
-  assert.equal(a.children.find(e=>e.className==='salary').textContent,'$120,000.00');
-  assert.equal(b.children.find(e=>e.className==='salary').textContent,'$135,000.00');
+  const a=container,b=container;
+  assert.equal(compensationValue(a,'Bonus amount · USD, as offered','a'),'$0.00');
+  assert.equal(compensationValue(b,'Bonus amount · USD, as offered','b'),'Not provided');
+  assert.equal(compensationValue(a,'Supplied equity grant details','a'),offers[0].equityGrant);
+  assert.equal(compensationValue(a,'Equity vesting notes','a'),offers[0].equityVesting);
+  assert.equal(compensationValue(b,'Equity vesting notes','b'),'Not provided');
+  assert.equal(compensationValue(a,'Annual base salary · USD / year','a'),'$120,000.00');
+  assert.equal(compensationValue(b,'Annual base salary · USD / year','b'),'$135,000.00');
   assert.ok(!a.children.some(e=>/total compensation|annualized equity/i.test(e.textContent)));
  }finally{globalThis.document=previous;}
 });
@@ -203,13 +204,13 @@ test('controller captures both compensation sets, preserves invalid input, and c
   const offers=validPair();Object.assign(offers[0],{bonusAmount:'10000',bonusConditions:'Annual',equityType:'Options',equityGrant:'20,000 at $2.50',equityVesting:'4 years'});Object.assign(offers[1],{bonusAmount:'0',equityType:'None'});
   for(const offer of offers)fillOffer(doc,offer.id,offer);
   await changeForm(doc);await submitForm(doc);
-  let [a,b]=doc.querySelector('#comparison-content').children[0].children;
-  assert.equal(compensationValue(a,'Bonus amount · USD, as offered'),'$10,000.00');assert.equal(compensationValue(b,'Bonus amount · USD, as offered'),'$0.00');
+  const a=doc.querySelector('#comparison-content'),b=a;
+  assert.equal(compensationValue(a,'Bonus amount · USD, as offered','a'),'$10,000.00');assert.equal(compensationValue(b,'Bonus amount · USD, as offered','b'),'$0.00');
   input(doc,'a','bonusAmount').value='-1';await changeForm(doc);await submitForm(doc);
   assert.equal(doc.querySelector('#comparison').hidden,true);assert.equal(input(doc,'a','bonusAmount').value,'-1');assert.equal(input(doc,'a','bonusAmount').attributes.get('aria-invalid'),'true');
   assert.equal(input(doc,'b','bonusAmount').value,'0');
   input(doc,'a','bonusAmount').value='12000';await changeForm(doc);await submitForm(doc);
-  [a,b]=doc.querySelector('#comparison-content').children[0].children;assert.equal(compensationValue(a,'Bonus amount · USD, as offered'),'$12,000.00');
+  assert.equal(compensationValue(a,'Bonus amount · USD, as offered','a'),'$12,000.00');
   onPageShow({persisted:true});assert.ok(OFFER_IDS.every(id=>FIELD_NAMES.every(f=>input(doc,id,f).value==='')));assert.equal(doc.querySelector('#comparison').hidden,true);
  }finally{delete globalThis.document;delete globalThis.window;delete globalThis.CustomEvent;}
 });
